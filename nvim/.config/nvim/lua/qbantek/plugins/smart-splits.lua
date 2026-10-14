@@ -1,9 +1,19 @@
 return {
   "mrjones2014/smart-splits.nvim",
   lazy = false,
+  dependencies = {
+    {
+      "smart-splits-nvim/backend-wezterm",
+      main = "smart-splits-backend-wezterm",
+      opts = {},
+    },
+  },
   config = function()
     local smart_splits = require("smart-splits")
     smart_splits.setup({
+      mux = {
+        backend = "smart-splits-backend-wezterm",
+      },
       resize = {
         amount = 5,
       },

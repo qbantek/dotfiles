@@ -30,68 +30,8 @@ end)
 local LEADER = "LEADER"
 local CURRENT_PANE_DOMAIN = "CurrentPaneDomain"
 
-local direction_keys = {
-	h = "Left",
-	j = "Down",
-	k = "Up",
-	l = "Right",
-}
-
--- determine if the current pane is inside Neovim
--- if you are *NOT* lazy-loading smart-splits.nvim (recommended)
-local function is_vim(pane)
-	-- this is set by the plugin, and unset on ExitPre in Neovim
-	return pane:get_user_vars().IS_NVIM == "true"
-end
-
-local function split_nav(actionType, key)
-	local mods = actionType == "resize" and "META" or "CTRL"
-
-	return {
-		key = key,
-		mods = mods,
-		action = wezterm.action_callback(function(win, pane)
-			if is_vim(pane) then
-				-- Inside Neovim: pass the key + modifier through
-				win:perform_action({
-					SendKey = {
-						key = key,
-						mods = mods,
-					},
-				}, pane)
-			else
-				-- Outside Neovim: move or resize panes
-				if actionType == "resize" then
-					win:perform_action({
-						AdjustPaneSize = {
-							direction_keys[key],
-							3,
-						},
-					}, pane)
-				else
-					win:perform_action({
-						ActivatePaneDirection = direction_keys[key],
-					}, pane)
-				end
-			end
-		end),
-	}
-end
-
 local function getKeyBindings()
 	local keys = {
-		-- move between split panes
-		split_nav("move", "h"),
-		split_nav("move", "j"),
-		split_nav("move", "k"),
-		split_nav("move", "l"),
-
-		-- resize panes
-		split_nav("resize", "h"),
-		split_nav("resize", "j"),
-		split_nav("resize", "k"),
-		split_nav("resize", "l"),
-
 		-- CTRL-b|: Split the current pane horizontally
 		{
 			key = "|",
@@ -170,6 +110,11 @@ end
 
 -- add the key bindings to the config
 config.keys = getKeyBindings()
+
+-- smart-splits.nvim: CTRL-hjkl moves and META-hjkl resizes across Neovim
+-- windows and WezTerm panes (appends its own bindings to config.keys)
+local smart_splits = wezterm.plugin.require("https://github.com/smart-splits-nvim/backend-wezterm")
+smart_splits.apply_to_config(config)
 
 -- and finally, return the configuration to wezterm
 return config
