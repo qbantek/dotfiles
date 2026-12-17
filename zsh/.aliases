@@ -140,7 +140,7 @@ function gbds() {
 function gu() {
   trunk=$(git branch -a | grep -E "origin/(master|main)" | head -n 1 | sed "s/.*origin\///")
   git checkout $trunk && git pull && git fetch -p &&
-  LANG=C git branch --no-color -vv | grep ": gone]" | awk '{print $1}' | xargs -I {} git branch -D {}
+  LANG=C git branch --no-color -vv | grep "^ .*: gone]" | awk '{print $1}' | xargs -I {} git branch -D {}
 }
 
 # ============================================================================
